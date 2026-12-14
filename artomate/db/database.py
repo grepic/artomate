@@ -6,34 +6,54 @@ from typing import Generator
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
-from artomate.core.config import get_config
+from artomate.core.config import Config, get_config
 from artomate.db.models import Base
 
 
 class Database:
     """Database connection manager."""
 
-    def __init__(self, database_url: str | None = None):
+    def __init__(self, database_url: "str | Config | None" = None):
         """Initialize database connection.
 
         Args:
-            database_url: Database URL. If None, uses config.
+            database_url: Database URL, or a Config whose database_url is used.
+                If None, uses the global config.
         """
         if database_url is None:
-            config = get_config()
-            database_url = config.database_url
+            database_url = get_config().database_url
+        elif isinstance(database_url, Config):
+            database_url = database_url.database_url
+
+        # Plain "postgresql://" makes SQLAlchemy look for psycopg2; the project
+        # ships psycopg 3, so select that driver explicitly.
+        if database_url.startswith("postgresql://"):
+            database_url = "postgresql+psycopg://" + database_url[len("postgresql://"):]
 
         self.database_url = database_url
         self.engine = create_engine(
             database_url,
             echo=False,
             connect_args={"check_same_thread": False} if database_url.startswith("sqlite") else {},
+            # In-memory SQLite needs one shared connection, otherwise each
+            # session sees an empty database.
+            **({"poolclass": StaticPool} if database_url in ("sqlite://", "sqlite:///:memory:") else {}),
         )
-        self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
+        self.SessionLocal = sessionmaker(
+            autocommit=False,
+            autoflush=False,
+            # Keep loaded attributes usable after commit/close; callers pass
+            # ORM objects around after the session that saved them ends.
+            expire_on_commit=False,
+            bind=self.engine,
+        )
 
     def create_tables(self) -> None:
         """Create all database tables."""
+        import artomate.db.extended_models  # noqa: F401  (register extra tables)
+
         Base.metadata.create_all(bind=self.engine)
 
     def drop_tables(self) -> None:

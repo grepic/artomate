@@ -7,6 +7,7 @@ python-dotenv>=1.0.0
 # Database
 sqlalchemy>=2.0.0
 alembic>=1.12.0
+psycopg[binary]>=3.1  # PostgreSQL driver used by docker-compose
 
 # Image Processing
 Pillow>=10.0.0
@@ -14,7 +15,8 @@ pillow-heif>=0.13.0  # HEIC support
 
 # Image Generation
 openai>=1.0.0
-stability-sdk>=0.8.0
+# stability-sdk is NOT needed: the Stability provider is not implemented and its
+# old gRPC pins fail to install on Python 3.12+.
 
 # API Clients
 requests>=2.31.0
@@ -69,3 +71,4 @@ mypy>=1.7.0
 
 # UI
 streamlit>=1.30.0
+pandas>=2.0.0  # used by the Streamlit apps

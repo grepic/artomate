@@ -46,7 +46,15 @@ def test_db(test_config: Config) -> Generator[Database, None, None]:
     # Create all tables
     Base.metadata.create_all(db.engine)
 
+    # Code under test uses the global database; point it at this one.
+    import artomate.db.database as database_module
+
+    previous = database_module._db
+    database_module._db = db
+
     yield db
+
+    database_module._db = previous
 
     # Cleanup
     Base.metadata.drop_all(db.engine)
@@ -67,6 +75,7 @@ def sample_job(session: Session) -> Job:
         theme="test theme",
         style="minimalist",
         keywords=["test", "sample"],
+        input_source="manual",
         state=JobState.CREATED,
         niche="home-decor",
     )

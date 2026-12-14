@@ -1426,7 +1426,7 @@ def step_5_preview_crops():
             st.rerun()
 
 
-def step_4_approval_and_seo():
+def _old_step_5_approval_and_seo():  # unused legacy screen, kept for reference
     """Step 5 (old): Approve variants with all visible side by side and add SEO."""
     st.markdown('<div class="step-header">✅ Step 5: Approval & SEO</div>', unsafe_allow_html=True)
     

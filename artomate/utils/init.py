@@ -77,8 +77,8 @@ def initialize_system():
     
     # 8. Setup monitoring
     try:
-        from artomate.db.database import SessionLocal
-        health = setup_monitoring(config, SessionLocal)
+        from artomate.db.database import get_db
+        health = setup_monitoring(config, get_db().SessionLocal)
         logger.info("✓ Monitoring and health checks configured")
     except Exception as e:
         logger.warning(f"Monitoring setup incomplete: {e}")

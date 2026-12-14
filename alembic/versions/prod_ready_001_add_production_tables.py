@@ -1,7 +1,7 @@
 """Add production-ready tables
 
 Revision ID: prod_ready_001
-Revises: 
+Revises: 4a34a6e6e63a
 Create Date: 2025-12-27
 
 """
@@ -11,7 +11,7 @@ from sqlalchemy.dialects import sqlite
 
 # revision identifiers, used by Alembic.
 revision = 'prod_ready_001'
-down_revision = None
+down_revision = '4a34a6e6e63a'
 branch_labels = None
 depends_on = None
 

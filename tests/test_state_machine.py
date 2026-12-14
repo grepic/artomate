@@ -3,6 +3,7 @@
 import pytest
 
 from artomate.core.state_machine import StateMachine, JobState
+from artomate.db.models import Job
 
 
 class TestStateMachine:
@@ -45,29 +46,28 @@ class TestStateMachine:
             if state != JobState.FAILED:
                 assert sm.can_transition(state, JobState.FAILED)
 
-    def test_transition_with_callback(self):
-        """Test transition with success callback."""
-        sm = StateMachine()
-        callback_called = []
+    def test_transition_records_history(self):
+        """Transition updates the job and records the change."""
+        job = Job(theme="t", state=JobState.CREATED, retry_count=0)
+        StateMachine.transition(job, JobState.GENERATING, step="generate")
 
-        def on_success(old_state, new_state):
-            callback_called.append((old_state, new_state))
-
-        sm.transition(
-            JobState.CREATED,
-            JobState.GENERATING,
-            on_success=on_success,
-        )
-
-        assert len(callback_called) == 1
-        assert callback_called[0] == (JobState.CREATED, JobState.GENERATING)
+        assert job.state == JobState.GENERATING
+        record = job.state_history["transitions"][-1]
+        assert record["from"] == "created"
+        assert record["to"] == "generating"
+        assert record["step"] == "generate"
 
     def test_transition_invalid_raises_error(self):
         """Test that invalid transition raises ValueError."""
-        sm = StateMachine()
+        job = Job(theme="t", state=JobState.DONE, retry_count=0)
 
         with pytest.raises(ValueError, match="Invalid state transition"):
-            sm.transition(JobState.DONE, JobState.CREATED)
+            StateMachine.transition(job, JobState.CREATED)
+
+    def test_crop_only_and_direct_product_paths(self):
+        """Rendering may finish a crop-only run or go straight to a product."""
+        assert StateMachine.can_transition(JobState.RENDERING, JobState.DONE)
+        assert StateMachine.can_transition(JobState.RENDERING, JobState.PRINTIFY_PRODUCT)
 
     def test_get_next_states(self):
         """Test getting possible next states."""

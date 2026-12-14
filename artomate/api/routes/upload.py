@@ -14,6 +14,7 @@ from artomate.db.database import get_db
 from artomate.db.models import Asset, AssetType
 from artomate.core.job_manager import JobManager
 from artomate.workers.batch_processor import BatchProcessor, get_csv_template
+from artomate.workers.queue import get_queue
 
 router = APIRouter()
 
@@ -87,7 +88,7 @@ async def upload_image(
             job = job_manager.create_job(
                 theme=theme or "uploaded image",
                 style=style or "user-uploaded",
-                source="upload",
+                input_source="upload",
             )
             job_id = job.id
             logger.info(f"Created new job {job_id} for uploaded image")
@@ -342,7 +343,7 @@ async def create_job_from_template(
             style=template["style"],
             keywords=template.get("keywords"),
             niche=template.get("niche"),
-            source=f"template:{template_id}",
+            input_source=f"template:{template_id}",
         )
 
         # Enqueue if requested

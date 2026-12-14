@@ -24,7 +24,9 @@ class StateMachine:
         JobState.CREATED: [JobState.PROCESSING_INPUT, JobState.GENERATING],
         JobState.PROCESSING_INPUT: [JobState.GENERATING],
         JobState.GENERATING: [JobState.RENDERING, JobState.PRINTIFY_UPLOAD],
-        JobState.RENDERING: [JobState.PRINTIFY_UPLOAD],
+        # Crop-only runs end after rendering; product creation may start
+        # directly from rendered print files.
+        JobState.RENDERING: [JobState.PRINTIFY_UPLOAD, JobState.PRINTIFY_PRODUCT, JobState.DONE],
         JobState.PRINTIFY_UPLOAD: [JobState.PRINTIFY_PRODUCT],
         JobState.PRINTIFY_PRODUCT: [JobState.ETSY_LISTING, JobState.SOCIAL_PUBLISHING, JobState.DONE],
         JobState.ETSY_LISTING: [JobState.SOCIAL_PUBLISHING, JobState.STOCK_SUBMITTING, JobState.DONE],
@@ -87,6 +89,8 @@ class StateMachine:
         # Record state history
         if job.state_history is None:
             job.state_history = {}
+        elif isinstance(job.state_history, list):
+            job.state_history = {"transitions": list(job.state_history)}
 
         if "transitions" not in job.state_history:
             job.state_history["transitions"] = []
@@ -116,6 +120,9 @@ class StateMachine:
         if to_state == JobState.FAILED and error:
             if job.error_log is None:
                 job.error_log = {}
+            elif isinstance(job.error_log, list):
+                # Older rows stored a bare list of errors.
+                job.error_log = {"errors": list(job.error_log)}
 
             if "errors" not in job.error_log:
                 job.error_log["errors"] = []
@@ -128,7 +135,7 @@ class StateMachine:
                     "error": error,
                 }
             )
-            job.retry_count += 1
+            job.retry_count = (job.retry_count or 0) + 1
 
         logger.info(
             f"Job {job.id} transitioned: {from_state.value} → {to_state.value}"
@@ -152,6 +159,11 @@ class StateMachine:
         if current_state not in (JobState.DONE, JobState.FAILED, JobState.CANCELLED):
             states.extend([JobState.FAILED, JobState.CANCELLED])
         return states
+
+    @classmethod
+    def get_all_states(cls) -> list[JobState]:
+        """Return every job state."""
+        return list(JobState)
 
     @classmethod
     def is_terminal_state(cls, state: JobState) -> bool:

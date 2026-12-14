@@ -113,7 +113,7 @@ class BatchProcessor:
                         style=job_spec.get("style"),
                         keywords=job_spec.get("keywords"),
                         niche=job_spec.get("niche"),
-                        source=job_spec.get("source"),
+                        input_source=job_spec.get("source") or "csv",
                     )
 
                     job_ids.append(job.id)

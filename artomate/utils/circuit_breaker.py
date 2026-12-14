@@ -75,7 +75,7 @@ class CircuitBreaker:
         self._state = CircuitState.CLOSED
         self._failure_count = 0
         self._last_failure_time: Optional[float] = None
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         
         logger.info(
             f"Circuit breaker '{self.name}' initialized",

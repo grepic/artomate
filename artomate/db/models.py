@@ -108,7 +108,7 @@ class Job(Base):
     # Workflow tracking
     current_step: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     retry_count: Mapped[int] = mapped_column(Integer, default=0)
-    error_log: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True, default=list)
+    error_log: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True, default=dict)
 
     # Metadata
     priority: Mapped[int] = mapped_column(Integer, default=5)

@@ -360,18 +360,17 @@ class WorkflowOrchestrator:
                 self.job_manager.update_job_state(
                     job, JobState.FAILED, error=str(e)
                 )
-            except:
+            except Exception:
                 pass
 
-            raise
-        
-        finally:
-            # Clear correlation ID after workflow completes
-            clear_correlation_id()
             if self.telegram_notifier.is_available():
                 try:
                     self.telegram_notifier.notify_job_failed_sync(job, str(e))
                 except Exception as notif_error:
                     logger.warning(f"Failed to send Telegram notification: {notif_error}")
 
-            raise RuntimeError(f"Workflow failed: {e}")
+            raise RuntimeError(f"Workflow failed: {e}") from e
+
+        finally:
+            # Clear correlation ID after workflow completes (success or failure)
+            clear_correlation_id()

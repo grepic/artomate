@@ -71,7 +71,7 @@ class TestJobManager:
         updated_job = job_manager.get_job(sample_job.id)
 
         assert updated_job.state == JobState.FAILED
-        assert updated_job.error_message == "Test error message"
+        assert updated_job.error_log["errors"][-1]["error"] == "Test error message"
 
     def test_list_jobs(self, job_manager: JobManager):
         """Test listing all jobs."""
@@ -131,14 +131,14 @@ class TestJobManager:
         job_manager.update_job_state(job2, JobState.GENERATING)
 
         job3 = job_manager.create_job(theme="theme3", style="style3")
-        job_manager.update_job_state(job3, JobState.DONE)
+        job_manager.update_job_state(job3, JobState.FAILED, error="boom")
 
         stats = job_manager.get_job_stats()
 
         assert stats["total"] == 3
         assert stats["by_state"][JobState.CREATED.value] == 1
         assert stats["by_state"][JobState.GENERATING.value] == 1
-        assert stats["by_state"][JobState.DONE.value] == 1
+        assert stats["by_state"][JobState.FAILED.value] == 1
 
     def test_job_state_history(self, job_manager: JobManager, sample_job: Job):
         """Test that job state history is tracked."""

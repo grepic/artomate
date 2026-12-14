@@ -266,7 +266,7 @@ class AnalyticsCollector:
         Returns:
             JobStats
         """
-        from artomate.db.models import Job, JobStatus
+        from artomate.db.models import Job, JobState
         
         if not start_date:
             start_date = datetime.utcnow() - timedelta(days=30)
@@ -281,16 +281,16 @@ class AnalyticsCollector:
         jobs = query.all()
         
         total_jobs = len(jobs)
-        completed = sum(1 for j in jobs if j.status == JobStatus.COMPLETED)
-        failed = sum(1 for j in jobs if j.status == JobStatus.FAILED)
-        in_progress = sum(1 for j in jobs if j.status == JobStatus.PROCESSING)
+        completed = sum(1 for j in jobs if j.state == JobState.DONE)
+        failed = sum(1 for j in jobs if j.state == JobState.FAILED)
+        in_progress = sum(1 for j in jobs if j.state not in (JobState.DONE, JobState.FAILED, JobState.CREATED))
         
         success_rate = (completed / total_jobs * 100) if total_jobs > 0 else 0
         
         # Calculate average duration for completed jobs
         durations = []
         for job in jobs:
-            if job.status == JobStatus.COMPLETED and job.completed_at:
+            if job.state == JobState.DONE and job.completed_at:
                 duration = (job.completed_at - job.created_at).total_seconds()
                 durations.append(duration)
         

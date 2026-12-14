@@ -126,6 +126,25 @@ class JobManager:
 
             return list(query.all())
 
+    def list_jobs(
+        self,
+        state: Optional[JobState] = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[Job]:
+        """List jobs (same as get_jobs)."""
+        return self.get_jobs(state=state, limit=limit, offset=offset)
+
+    def delete_job(self, job_id: int) -> bool:
+        """Delete a job. Returns True if a job was deleted."""
+        with self.db.session_scope() as session:
+            job = session.query(Job).filter(Job.id == job_id).first()
+            if job is None:
+                return False
+            session.delete(job)
+            logger.info(f"Deleted job {job_id}")
+            return True
+
     def update_job_state(
         self,
         job: Job,
@@ -152,10 +171,25 @@ class JobManager:
         try:
             StateMachine.transition(job, to_state, step=step, error=error)
 
+            # JSON columns are changed in place, so mark them dirty.
+            from sqlalchemy.orm.attributes import flag_modified
+
             # If session provided, caller is responsible for commit
-            if not session:
-                with self.db.session_scope() as db_session:
-                    db_session.add(job)
+            if session:
+                target = job
+            else:
+                db_session_cm = self.db.session_scope()
+                db_session = db_session_cm.__enter__()
+                try:
+                    # The job is usually detached; merge copies its state in.
+                    target = db_session.merge(job)
+                    for column in ("state_history", "error_log"):
+                        flag_modified(target, column)
+                except BaseException as exc:
+                    db_session_cm.__exit__(type(exc), exc, exc.__traceback__)
+                    raise
+                else:
+                    db_session_cm.__exit__(None, None, None)
 
             return True
 
@@ -257,9 +291,12 @@ class JobManager:
                 "total": session.query(Job).count(),
             }
 
+            stats["by_state"] = {}
             for state in JobState:
                 count = session.query(Job).filter(Job.state == state).count()
+                # Flat keys kept for older callers.
                 stats[state.value] = count
+                stats["by_state"][state.value] = count
 
             return stats
 

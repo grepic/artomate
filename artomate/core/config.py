@@ -22,6 +22,7 @@ class Config(BaseSettings):
     # API Keys
     # ========================================================================
     openai_api_key: Optional[str] = None
+    openai_model: Optional[str] = None  # text model for facts/SEO (default gpt-4o-mini)
     stability_api_key: Optional[str] = None
     printify_api_token: Optional[str] = None
     printify_shop_id: Optional[int] = None
