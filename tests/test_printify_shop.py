@@ -201,7 +201,7 @@ def test_plan_groups_variants_and_checks_dpi(tmp_path, design, sample_catalog):
     assert poster.ok and [v.title for v in poster.variants] == ["12″ x 18″"]
     payload = poster.to_payload({str(pf.path): "img1" for pf in poster.print_files})
     assert payload["print_areas"][0]["placeholders"][0]["images"][0]["id"] == "img1"
-    assert payload["variants"][0]["price"] == 1999
+    assert payload["variants"][0]["price"] == retail_price_cents(1100, 60, 500, 99)
 
 
 def test_back_placeholder_left_empty(tmp_path, design):

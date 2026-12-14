@@ -267,7 +267,7 @@ def build_plan(
     if not variants:
         plan.errors.append("Všechny velikosti byly vynechány kvůli nízkému rozlišení; použij větší obrázek.")
     for v in variants:
-        cost = v.cost_cents or product.estimated_cost_cents
+        cost = v.cost_cents or v.estimated_cost_cents or product.estimated_cost_cents
         price = (
             retail_price_cents(cost, product.margin_percent, product.min_profit_cents, product.price_ending_cents)
             if cost

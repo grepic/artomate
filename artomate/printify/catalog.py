@@ -52,6 +52,7 @@ class Variant:
     options: dict[str, Any] = field(default_factory=dict)
     placeholders: list[Placeholder] = field(default_factory=list)
     cost_cents: int | None = None  # only known after creating a product
+    estimated_cost_cents: int | None = None  # rough guess, for previews
 
     @property
     def placeholder_key(self) -> tuple:
@@ -112,6 +113,7 @@ def _variant_from_dict(d: dict) -> Variant:
             for p in d.get("placeholders", [])
         ],
         cost_cents=d.get("cost_cents"),
+        estimated_cost_cents=d.get("estimated_cost_cents"),
     )
 
 
