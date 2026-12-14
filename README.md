@@ -69,11 +69,10 @@ artomate daily-cycle --count 10
 ```bash
 uvicorn artomate.api.main:app --reload
 
-# API endpoints:
-# POST /api/jobs - Create job
-# GET /api/jobs/{id} - Get job status
-# POST /api/jobs/{id}/run - Run job
-# GET /api/export/{format} - Export feeds
+# Všechny /api/* adresy chtějí hlavičku X-API-Key (API_SECRET_KEY v .env).
+# Seznam adres: http://localhost:8000/docs
+# Telegram webhook (/telegram/webhook) běží jen s TELEGRAM_WEBHOOK_SECRET
+# a přijímá zprávy jen z TELEGRAM_CHAT_ID.
 ```
 
 ### 4. n8n orchestrace
@@ -88,6 +87,42 @@ n8n import:workflow --input=n8n/workflows/notifications.json
 # Telegram → http://localhost:8000/webhooks/telegram
 # Cron → http://localhost:8000/jobs/daily-cycle
 ```
+
+## Printify obchod
+
+Návrh → koncept v Printify → kontrola → publikace. Výchozí je **zkušební režim**:
+nic se do Printify neposílá, požadavky se jen zapíšou do `exports/printify_dryrun/`.
+
+```bash
+pip install -r requirements.txt
+streamlit run ui/shop_app.py          # aplikace Printify obchod
+
+# nebo z příkazové řádky
+artomate shop catalog                 # co obchod umí vyrobit
+artomate shop plan obrazek.png --product poster_matte --drop-low-dpi
+artomate shop create obrazek.png --product poster_matte --drop-low-dpi   # zkušebně
+```
+
+Co aplikace dělá:
+- Pro každý produkt seskupí varianty podle tiskové plochy a udělá jeden tiskový soubor na skupinu.
+  Plakáty a plátna se ořežou (střed ořezu jde posunout), trička a hrnky drží celý návrh.
+- Spočítá skutečné DPI. Pod 150 DPI velikost nepustí (nebo ji vynechá), nic se nezvětšuje.
+- Cenu počítá z výrobní ceny: marže, minimální zisk, konec na ,99 (nastavení v `data/printify_products.json`).
+- Produkt vytvoří jako **nepublikovaný koncept**. Stejný obrázek pro stejný produkt vznikne jen jednou.
+- Publikace do napojeného obchodu (Etsy, Shopify…) je samostatný krok s potvrzením.
+
+Jak přejít na živý režim:
+1. Do `.env` dej `PRINTIFY_API_TOKEN` (Printify → Account → Connections) a `PRINTIFY_SHOP_ID`
+   (`artomate shop shops` ho vypíše).
+2. `artomate shop catalog-sync` stáhne skutečné varianty a tiskové plochy (jen čte). Ověří i
+   ID blueprintů a tiskáren ze starého kódu; když nesedí, vypíše tiskárny, které produkt opravdu dělají.
+   Bez tohoto kroku živý režim odmítne běžet, protože přibalený katalog je jen ukázkový.
+3. `PRINTIFY_LIVE=true` (pro pipeline), v aplikaci přepínač Živý režim, v CLI `--live`.
+4. Velké tiskové soubory (nad ~4 MB) musí být na veřejné HTTPS adrese (`--public-base-url`),
+   menší se nahrají přímo.
+
+Etsy: produkty jdou na Etsy přes propojení Etsy v Printify a publikaci z Printify. Přímé
+zakládání nabídek přes Etsy API (`etsy_worker`) nemá OAuth a nabídky by nebyly napojené na výrobu.
 
 ## Workflow
 

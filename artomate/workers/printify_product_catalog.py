@@ -1,4 +1,4 @@
-"""Comprehensive Printify product catalog with print specifications."""
+"""NOTE: ids here are unverified guesses. The shop uses data/printify_catalog.json (artomate shop catalog-sync). Comprehensive Printify product catalog with print specifications."""
 
 from typing import Literal, TypedDict
 

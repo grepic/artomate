@@ -26,11 +26,15 @@ class Config(BaseSettings):
     stability_api_key: Optional[str] = None
     printify_api_token: Optional[str] = None
     printify_shop_id: Optional[int] = None
+    # Off = dry run: requests are written to exports/printify_dryrun/ only.
+    printify_live: bool = False
     etsy_api_key: Optional[str] = None
     etsy_api_secret: Optional[str] = None
     etsy_shop_id: Optional[int] = None
     telegram_bot_token: Optional[str] = None
-    telegram_chat_id: Optional[int] = None
+    telegram_chat_id: Optional[int] = None  # only this chat may start jobs
+    # Set the same value with setWebhook(secret_token=...). Without it the webhook is off.
+    telegram_webhook_secret: Optional[str] = None
 
     # ========================================================================
     # Database
@@ -103,7 +107,8 @@ class Config(BaseSettings):
     # ========================================================================
     # Security
     # ========================================================================
-    api_secret_key: str = "change-this-secret-key"
+    api_secret_key: str = "change-this-secret-key"  # send as X-API-Key to /api/*
+    cors_origins: str = "http://localhost:8501"  # comma-separated
     api_algorithm: str = "HS256"
     api_access_token_expire_minutes: int = 30
 

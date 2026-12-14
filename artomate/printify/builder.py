@@ -16,7 +16,6 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
 
 from PIL import Image
 
@@ -55,8 +54,8 @@ class PrintFile:
 class PlannedVariant:
     id: int
     title: str
-    price_cents: Optional[int]
-    cost_cents: Optional[int]
+    price_cents: int | None
+    cost_cents: int | None
     price_is_estimate: bool
 
 
@@ -81,7 +80,7 @@ class ProductPlan:
     def idempotency_key(self) -> str:
         return f"{self.image_sha256[:16]}:{self.product.key}"
 
-    def to_payload(self, upload_ids: dict[str, str], prices: Optional[dict[int, int]] = None) -> dict:
+    def to_payload(self, upload_ids: dict[str, str], prices: dict[int, int] | None = None) -> dict:
         """Printify ``POST /shops/{id}/products.json`` body."""
         prices = prices or {}
         groups: dict[tuple, dict] = {}
@@ -156,10 +155,10 @@ def build_plan(
     product: CatalogProduct,
     image_path: Path | str,
     out_dir: Path | str,
-    design_title: Optional[str] = None,
-    description: Optional[str] = None,
-    tags: Optional[list[str]] = None,
-    variant_ids: Optional[list[int]] = None,
+    design_title: str | None = None,
+    description: str | None = None,
+    tags: list[str] | None = None,
+    variant_ids: list[int] | None = None,
     focus: tuple[float, float] = (0.5, 0.5),
     drop_low_dpi: bool = False,
 ) -> ProductPlan:
@@ -185,9 +184,9 @@ def build_plan(
         variants = [v for v in variants if v.id in wanted]
         missing = wanted - {v.id for v in variants}
         if missing:
-            plan.errors.append(f"Variant ids not in catalog: {sorted(missing)}")
+            plan.errors.append(f"Tyto varianty nejsou v katalogu: {sorted(missing)}")
     if not variants:
-        plan.errors.append("No variants selected")
+        plan.errors.append("Není vybraná žádná varianta")
         return plan
 
     # Group variants that share placeholder sizes.
@@ -199,7 +198,7 @@ def build_plan(
         used = [p for p in v.placeholders if p.position in positions]
         if not used:
             plan.errors.append(
-                f"Variant {v.id} has no print area named {sorted(positions)} in the catalog"
+                f"Varianta {v.id} nemá v katalogu tiskovou plochu {sorted(positions)}"
             )
             continue
         key = tuple(sorted(p.key for p in used))
@@ -229,7 +228,7 @@ def build_plan(
             if q == "low" and drop_low_dpi:
                 dropped.update(ids)
                 plan.warnings.append(
-                    f"Left out {sizes}: only {dpi} DPI, the image is too small for that size."
+                    f"Vynecháno {sizes}: jen {dpi} DPI, obrázek je na tuto velikost malý."
                 )
                 continue
             ext = "png" if has_alpha else "jpg"
@@ -244,29 +243,29 @@ def build_plan(
                     crop.convert("RGB").save(path, "JPEG", quality=92, optimize=True)
             if product.fit == "contain" and scale < 0.5:
                 plan.warnings.append(
-                    f"The design's shape differs a lot from the {ph.position} print area "
-                    f"({ph.width}×{ph.height}); it will cover only about {round(scale * 100)}% "
-                    "of its width. A wider design suits this product better."
+                    f"Tvar návrhu se hodně liší od tiskové plochy ({ph.width}×{ph.height}), "
+                    f"pokryje jen asi {round(scale * 100)} % její šířky. "
+                    "Na tento produkt se hodí širší návrh."
                 )
             pf = PrintFile(ph.position, ph, ids, path, box, scale, dpi, q)
             plan.print_files.append(pf)
             if q == "low":
                 plan.errors.append(
-                    f"{sizes}: only {dpi} DPI (needs {product.min_dpi}). The image is too "
-                    f"small ({src_w}×{src_h}) for a {ph.width}×{ph.height} print area; "
-                    "use a larger image or drop these sizes."
+                    f"{sizes}: jen {dpi} DPI (potřeba {product.min_dpi}). Obrázek "
+                    f"{src_w}×{src_h} je na tiskovou plochu {ph.width}×{ph.height} malý; "
+                    "použij větší obrázek nebo tyto velikosti vynech."
                 )
             elif q == "ok":
-                plan.warnings.append(f"{sizes}: {dpi} DPI, acceptable but not sharp up close.")
+                plan.warnings.append(f"{sizes}: {dpi} DPI, přijatelné, zblízka ne úplně ostré.")
 
     if product.fit == "contain" and not has_alpha and product.key.startswith(("tshirt", "hoodie", "tank")):
         plan.warnings.append(
-            "The design has no transparent background, so it prints as a rectangle on the shirt."
+            "Návrh nemá průhledné pozadí, na tričku se vytiskne jako obdélník i s pozadím."
         )
 
     variants = [v for v in variants if v.id not in dropped]
     if not variants:
-        plan.errors.append("Every size was left out for low resolution; use a larger image.")
+        plan.errors.append("Všechny velikosti byly vynechány kvůli nízkému rozlišení; použij větší obrázek.")
     for v in variants:
         cost = v.cost_cents or product.estimated_cost_cents
         price = (

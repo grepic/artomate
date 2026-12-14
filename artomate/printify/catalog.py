@@ -22,7 +22,7 @@ import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from loguru import logger
 
@@ -30,6 +30,8 @@ DATA_DIR = Path("data")
 PRODUCTS_FILE = DATA_DIR / "printify_products.json"
 CATALOG_FILE = DATA_DIR / "printify_catalog.json"
 SAMPLE_CATALOG_FILE = DATA_DIR / "printify_catalog.sample.json"
+# The sample ships with the repository; use it even when run from another folder.
+_REPO_SAMPLE = Path(__file__).resolve().parents[2] / "data" / "printify_catalog.sample.json"
 
 
 @dataclass
@@ -49,7 +51,7 @@ class Variant:
     title: str
     options: dict[str, Any] = field(default_factory=dict)
     placeholders: list[Placeholder] = field(default_factory=list)
-    cost_cents: Optional[int] = None  # only known after creating a product
+    cost_cents: int | None = None  # only known after creating a product
 
     @property
     def placeholder_key(self) -> tuple:
@@ -68,7 +70,7 @@ class CatalogProduct:
     margin_percent: float = 60.0
     min_profit_cents: int = 500
     price_ending_cents: int = 99
-    estimated_cost_cents: Optional[int] = None
+    estimated_cost_cents: int | None = None
     tags: list[str] = field(default_factory=list)
     description_template: str = ""
     min_dpi: int = 150
@@ -79,9 +81,9 @@ class CatalogProduct:
 @dataclass
 class Catalog:
     source: str  # "printify" (synced) or "sample"
-    synced_at: Optional[str]
+    synced_at: str | None
     products: dict[str, CatalogProduct]
-    path: Optional[Path] = None
+    path: Path | None = None
 
     @property
     def is_live_data(self) -> bool:
@@ -134,10 +136,15 @@ def _product_from_dict(key: str, d: dict) -> CatalogProduct:
     )
 
 
-def load_catalog(path: Optional[Path | str] = None) -> Catalog:
+def load_catalog(path: Path | str | None = None) -> Catalog:
     """Load the synced catalog, or the sample one if none was synced yet."""
     if path is None:
-        path = CATALOG_FILE if CATALOG_FILE.exists() else SAMPLE_CATALOG_FILE
+        if CATALOG_FILE.exists():
+            path = CATALOG_FILE
+        elif SAMPLE_CATALOG_FILE.exists():
+            path = SAMPLE_CATALOG_FILE
+        else:
+            path = _REPO_SAMPLE
     path = Path(path)
     raw = json.loads(path.read_text(encoding="utf-8"))
     meta = raw.get("meta", {})
@@ -170,7 +177,7 @@ def sync_catalog(
     client,
     products_file: Path | str = PRODUCTS_FILE,
     out_file: Path | str = CATALOG_FILE,
-    only: Optional[list[str]] = None,
+    only: list[str] | None = None,
 ) -> tuple[Catalog, list[str]]:
     """Fetch real variants for every product in ``printify_products.json``.
 

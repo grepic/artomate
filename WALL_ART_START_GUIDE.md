@@ -1,3 +1,5 @@
+> **Pozor (prosinec 2026):** tento dokument popisuje stav lépe, než ve skutečnosti byl. Aktuální stav a co funguje je v `ROZBOR-CZ.md` a v README, sekce Printify obchod.
+
 """
 QUICK START GUIDE - Wall Art Posters
 =====================================

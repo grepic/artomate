@@ -81,7 +81,7 @@ class WorkflowOrchestrator:
         """
         options = options or {}
         variant_count = options.get("variant_count", 12)
-        product_types = options.get("product_types", ["tshirt", "poster_18x24"])
+        product_types = options.get("product_types", ["poster_matte", "tshirt_unisex"])
         create_printify = options.get("create_printify", True)
         list_etsy = options.get("list_etsy", False)
         create_social = options.get("create_social", True)
@@ -130,48 +130,10 @@ class WorkflowOrchestrator:
             results["assets"] = [a.id for a in assets]
             self._update_progress(f"✓ Generated {len(assets)} variants", 0.2)
 
-            # STEP 2: Render print files for all products
-            self._update_progress("Rendering print files for all products...", 0.25)
-
+            # STEP 2: Print files are made per product by the Printify builder
+            # (one file per print-area group, no upscaling, DPI checked).
             self.job_manager.update_job_state(
-                job, JobState.RENDERING, step="Rendering print files"
-            )
-
-            # Printify blueprint specs
-            from artomate.workers.printify_worker import PrintifyWorker
-
-            blueprint_specs_map = {
-                "tshirt": PrintifyWorker.BLUEPRINT_SPECS["tshirt"],
-                "poster_12x18": PrintifyWorker.BLUEPRINT_SPECS["poster_12x18"],
-                "poster_18x24": PrintifyWorker.BLUEPRINT_SPECS["poster_18x24"],
-                "mug": PrintifyWorker.BLUEPRINT_SPECS["mug"],
-                "hoodie": PrintifyWorker.BLUEPRINT_SPECS["hoodie"],
-                "canvas_16x20": PrintifyWorker.BLUEPRINT_SPECS["canvas_16x20"],
-            }
-
-            all_print_files = []
-
-            for asset in assets:
-                for product_type in product_types:
-                    if product_type not in blueprint_specs_map:
-                        continue
-
-                    spec = blueprint_specs_map[product_type]
-
-                    print_file = self.render_engine.create_print_file(
-                        asset=asset,
-                        target_width=spec["print_area"]["width"],
-                        target_height=spec["print_area"]["height"],
-                        crop_mode="cover",
-                        printify_blueprint_id=spec["blueprint_id"],
-                        printify_provider_id=spec["provider_id"],
-                    )
-
-                    all_print_files.append(print_file)
-
-            results["print_files"] = [pf.id for pf in all_print_files]
-            self._update_progress(
-                f"✓ Rendered {len(all_print_files)} print files", 0.4
+                job, JobState.RENDERING, step="Preparing print files"
             )
 
             # STEP 3: Create Printify products

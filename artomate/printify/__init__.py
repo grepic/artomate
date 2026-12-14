@@ -5,6 +5,6 @@ Everything here defaults to *dry run*: requests are written to
 live shop until the owner switches to live mode on purpose.
 """
 
-from artomate.printify.client import PrintifyClient, PrintifyError, DryRunNotAllowed
+from artomate.printify.client import DryRunNotAllowed, PrintifyClient, PrintifyError
 
-__all__ = ["PrintifyClient", "PrintifyError", "DryRunNotAllowed"]
+__all__ = ["DryRunNotAllowed", "PrintifyClient", "PrintifyError"]

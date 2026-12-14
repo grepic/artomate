@@ -6,8 +6,6 @@ they would send to exports/printify_dryrun/ so you can read them.
 
 from __future__ import annotations
 
-from typing import Optional
-
 import click
 from rich.console import Console
 from rich.table import Table

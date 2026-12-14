@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
 
 
 class Ledger:
@@ -28,10 +27,10 @@ class Ledger:
         tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(self.path)
 
-    def get(self, key: str) -> Optional[dict]:
+    def get(self, key: str) -> dict | None:
         return self._load().get(key)
 
-    def find_product(self, product_id: str) -> Optional[tuple[str, dict]]:
+    def find_product(self, product_id: str) -> tuple[str, dict] | None:
         for key, entry in self._load().items():
             if entry.get("product_id") == product_id:
                 return key, entry

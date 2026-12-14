@@ -1,4 +1,4 @@
-"""Product families with all size/color variants for comprehensive Printify coverage."""
+"""NOTE: ids here are unverified guesses. The shop uses data/printify_catalog.json (artomate shop catalog-sync). Product families with all size/color variants for comprehensive Printify coverage."""
 
 from typing import Literal, TypedDict, List
 

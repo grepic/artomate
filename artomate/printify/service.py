@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
 
 from loguru import logger
 
@@ -33,7 +32,7 @@ class ShopError(RuntimeError):
 
 @dataclass
 class DraftResult:
-    product_id: Optional[str]
+    product_id: str | None
     status: str  # "created", "exists", "dry_run", "failed"
     dry_run: bool
     prices: dict[int, int] = field(default_factory=dict)
@@ -45,10 +44,10 @@ class ShopService:
     def __init__(
         self,
         client: PrintifyClient,
-        catalog: Optional[Catalog] = None,
-        ledger: Optional[Ledger] = None,
+        catalog: Catalog | None = None,
+        ledger: Ledger | None = None,
         print_file_dir: Path | str = PRINT_FILE_DIR,
-        public_base_url: Optional[str] = None,
+        public_base_url: str | None = None,
     ):
         self.client = client
         self.catalog = catalog or load_catalog()
@@ -64,8 +63,8 @@ class ShopService:
         plan = build_plan(product, image_path, self.print_file_dir, **kwargs)
         if not self.catalog.is_live_data:
             plan.warnings.append(
-                "Sample catalog: variant ids and costs are made up. Run the catalog sync "
-                "with your Printify token before creating real products."
+                "Ukázkový katalog: ID variant a ceny výroby jsou vymyšlené. Před skutečnými "
+                "produkty stáhni katalog z Printify (artomate shop catalog-sync)."
             )
         return plan
 
@@ -73,14 +72,14 @@ class ShopService:
     def create_draft(self, plan: ProductPlan, allow_warnings: bool = True) -> DraftResult:
         dry = self.client.dry_run
         if not plan.ok:
-            raise ShopError("Plan has errors: " + "; ".join(plan.errors))
+            raise ShopError("Návrh má chyby: " + "; ".join(plan.errors))
         if not dry and not self.catalog.is_live_data:
             raise ShopError(
-                "Refusing to create a real product from the sample catalog. "
-                "Run `artomate shop catalog-sync` first."
+                "Skutečný produkt z ukázkového (sample) katalogu nevytvořím. "
+                "Nejdřív spusť `artomate shop catalog-sync`."
             )
         if not allow_warnings and plan.warnings:
-            raise ShopError("Plan has warnings: " + "; ".join(plan.warnings))
+            raise ShopError("Návrh má upozornění: " + "; ".join(plan.warnings))
 
         existing = self.ledger.get(plan.idempotency_key)
         if existing and existing.get("product_id"):
@@ -89,7 +88,7 @@ class ShopService:
                 status="exists",
                 dry_run=dry,
                 prices={int(k): v for k, v in existing.get("prices", {}).items()},
-                messages=[f"Already created earlier as {existing['product_id']}; nothing sent."],
+                messages=[f"Už vytvořeno dřív jako {existing['product_id']}; nic se neposlalo."],
             )
 
         result = DraftResult(product_id=None, status="failed", dry_run=dry)
@@ -115,8 +114,8 @@ class ShopService:
             self.ledger.put(plan.idempotency_key, state="create_failed", error=str(exc))
             if exc.status is None or exc.status >= 500:
                 result.messages.append(
-                    "Printify did not answer clearly. Check the shop's product list before trying "
-                    "again, so the product is not created twice."
+                    "Printify neodpověděl jasně. Než to zkusíš znovu, podívej se do seznamu "
+                    "produktů v obchodě, ať produkt nevznikne dvakrát."
                 )
             raise
         product_id = str(created["id"])
@@ -164,7 +163,7 @@ class ShopService:
     def publish(self, product_id: str, confirm: bool = False) -> dict:
         """Push a draft to the connected sales channel. Owner must confirm."""
         if not confirm:
-            raise ShopError("Publishing needs explicit confirmation (confirm=True / --yes).")
+            raise ShopError("Publikace potřebuje výslovné potvrzení (confirm=True / --yes).")
         res = self.client.publish_product(product_id)
         found = self.ledger.find_product(product_id)
         if found:

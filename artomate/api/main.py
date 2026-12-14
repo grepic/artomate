@@ -3,7 +3,9 @@
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
-from fastapi import FastAPI
+import hmac
+
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 
@@ -61,21 +63,33 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Configure for production
-    allow_credentials=True,
+    allow_origins=[o.strip() for o in config.cors_origins.split(",") if o.strip()],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
+    """All /api/* routes need the X-API-Key header (API_SECRET_KEY in .env)."""
+    key = get_config().api_secret_key
+    if not key or key == "change-this-secret-key":
+        raise HTTPException(status_code=503, detail="Set API_SECRET_KEY in .env to use the API")
+    if not x_api_key or not hmac.compare_digest(x_api_key, key):
+        raise HTTPException(status_code=401, detail="Missing or wrong X-API-Key")
+
+
+_auth = [Depends(require_api_key)]
+
 # Register routes
 app.include_router(health.router, prefix="/health", tags=["Health"])
 app.include_router(metrics.router, prefix="/metrics", tags=["Metrics"])
-app.include_router(upload.router, prefix="/api/upload", tags=["Upload"])
-app.include_router(viral.router, prefix="/api/viral", tags=["Viral Content"])
-app.include_router(jobs.router, prefix="/api/jobs", tags=["Jobs"])
-app.include_router(assets.router, prefix="/api/assets", tags=["Assets"])
-app.include_router(products.router, prefix="/api/products", tags=["Products"])
-app.include_router(analytics.router, prefix="/api/analytics", tags=["Analytics"])
+app.include_router(upload.router, prefix="/api/upload", dependencies=_auth, tags=["Upload"])
+app.include_router(viral.router, prefix="/api/viral", dependencies=_auth, tags=["Viral Content"])
+app.include_router(jobs.router, prefix="/api/jobs", dependencies=_auth, tags=["Jobs"])
+app.include_router(assets.router, prefix="/api/assets", dependencies=_auth, tags=["Assets"])
+app.include_router(products.router, prefix="/api/products", dependencies=_auth, tags=["Products"])
+app.include_router(analytics.router, prefix="/api/analytics", dependencies=_auth, tags=["Analytics"])
 app.include_router(telegram.router, prefix="/telegram", tags=["Telegram"])
 
 

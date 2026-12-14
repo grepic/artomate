@@ -1,4 +1,4 @@
-"""Simplified product definitions for getting started - Wall Art category."""
+"""NOTE: ids here are unverified guesses. The shop uses data/printify_catalog.json (artomate shop catalog-sync). Simplified product definitions for getting started - Wall Art category."""
 
 from typing import TypedDict, List
 

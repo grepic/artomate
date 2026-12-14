@@ -1,8 +1,13 @@
 """Telegram webhook handler for job creation."""
 
-from fastapi import APIRouter, HTTPException, BackgroundTasks
-from pydantic import BaseModel
+import hmac
+from typing import Optional
+
+from fastapi import APIRouter, BackgroundTasks, Header, HTTPException
+from pydantic import BaseModel, ConfigDict
 from loguru import logger
+
+from artomate.core.config import get_config
 
 from artomate.core.job_manager import JobManager
 from artomate.core.workflow_orchestrator import WorkflowOrchestrator
@@ -10,15 +15,32 @@ from artomate.core.workflow_orchestrator import WorkflowOrchestrator
 router = APIRouter()
 
 
+class TelegramChat(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: int
+
+
 class TelegramMessage(BaseModel):
-    """Telegram message structure."""
-    text: str
-    chat_id: int
+    """The part of a Telegram message this webhook uses."""
+
+    model_config = ConfigDict(extra="ignore")
+    text: Optional[str] = None
+    chat: TelegramChat
+
+    @property
+    def chat_id(self) -> int:
+        return self.chat.id
 
 
 class TelegramWebhook(BaseModel):
-    """Telegram webhook payload."""
-    message: TelegramMessage
+    """Telegram Update object (https://core.telegram.org/bots/api#update)."""
+
+    model_config = ConfigDict(extra="ignore")
+    update_id: int
+    message: Optional[TelegramMessage] = None
+
+
+MAX_VARIANTS_FROM_CHAT = 12
 
 
 class JobCreationRequest(BaseModel):
@@ -78,12 +100,14 @@ def parse_telegram_message(text: str) -> JobCreationRequest:
         style=params.get("style"),
         niche=params.get("niche", "wall-art"),
         keywords=params.get("keywords", []),
-        variant_count=int(params.get("variants", 12)),
-        product_types=params.get("products", "tshirt,poster_18x24").split(","),
+        variant_count=max(1, min(int(params.get("variants", 4)), MAX_VARIANTS_FROM_CHAT)),
+        product_types=[p.strip() for p in params.get("products", "poster_matte,tshirt_unisex").split(",") if p.strip()],
     )
 
 
-async def run_workflow_background(job_id: int, options: dict):
+def run_workflow_background(job_id: int, options: dict):
+    # A plain function: FastAPI runs it in a worker thread, so the blocking
+    # workflow does not freeze the event loop.
     """Run workflow in background.
 
     Args:
@@ -106,6 +130,7 @@ async def run_workflow_background(job_id: int, options: dict):
 async def telegram_webhook(
     payload: TelegramWebhook,
     background_tasks: BackgroundTasks,
+    x_telegram_bot_api_secret_token: Optional[str] = Header(default=None),
 ):
     """Receive Telegram webhook and create job.
 
@@ -116,6 +141,20 @@ async def telegram_webhook(
     Returns:
         Response with job ID
     """
+    config = get_config()
+    secret = config.telegram_webhook_secret
+    if not secret:
+        raise HTTPException(status_code=503, detail="Telegram webhook is disabled (TELEGRAM_WEBHOOK_SECRET not set)")
+    if not x_telegram_bot_api_secret_token or not hmac.compare_digest(
+        x_telegram_bot_api_secret_token, secret
+    ):
+        raise HTTPException(status_code=401, detail="Bad webhook secret")
+    if payload.message is None or not payload.message.text:
+        return {"status": "ignored"}
+    if not config.telegram_chat_id or payload.message.chat_id != config.telegram_chat_id:
+        logger.warning(f"Ignoring Telegram message from chat {payload.message.chat_id} (not allowed)")
+        return {"status": "ignored"}
+
     try:
         message_text = payload.message.text
         chat_id = payload.message.chat_id
@@ -154,7 +193,7 @@ async def telegram_webhook(
         # Prepare workflow options
         workflow_options = {
             "variant_count": job_request.variant_count,
-            "product_types": job_request.product_types or ["tshirt", "poster_18x24"],
+            "product_types": job_request.product_types or ["poster_matte", "tshirt_unisex"],
             "create_printify": True,
             "list_etsy": False,  # Requires OAuth
             "create_social": True,

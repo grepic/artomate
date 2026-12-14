@@ -1587,20 +1587,10 @@ def step_5_publishing():
         st.markdown("### 🖨️ Print-on-Demand")
         
         if st.button("📤 Upload to Printify", key="upload_printify", use_container_width=True):
-            with st.spinner("Uploading to Printify..."):
-                import time
-                time.sleep(1)
-                for _, _, key in approved_list:
-                    st.session_state.publish_status[key]["printify"] = True
-                st.success(f"✅ {len(approved_list)} variants uploaded to Printify!")
+            st.warning("Tady se do Printify nic neposílá (dřív to jen předstíralo úspěch). Produkty vytvoř v aplikaci Printify obchod: streamlit run ui/shop_app.py")
         
         if st.button("📤 Create Etsy Listings", key="upload_etsy", use_container_width=True):
-            with st.spinner("Creating Etsy listings..."):
-                import time
-                time.sleep(1)
-                for _, _, key in approved_list:
-                    st.session_state.publish_status[key]["etsy"] = True
-                st.success(f"✅ {len(approved_list)} listings created on Etsy!")
+            st.warning("Přímé vytváření nabídek na Etsy zatím není napojené, nic se neodeslalo.")
     
     with col2:
         st.markdown("### 📱 Social Media")
@@ -1612,12 +1602,7 @@ def step_5_publishing():
         )
         
         if st.button("📤 Post to Social Media", key="upload_social", use_container_width=True):
-            with st.spinner(f"Posting to {', '.join(platforms)}..."):
-                import time
-                time.sleep(1)
-                for _, _, key in approved_list:
-                    st.session_state.publish_status[key]["social_media"] = True
-                st.success(f"✅ Posted to {', '.join(platforms)}!")
+            st.warning("Publikace na sociální sítě zatím není napojené, nic se neodeslalo.")
     
     # Publishing Status
     st.markdown("---")
@@ -1943,34 +1928,7 @@ def step_6_create_printify_products():
         publish_to_store = st.checkbox("Publish to store immediately", value=False)
     
     if st.button("🖨️ Create All Printify Products", type="primary", use_container_width=True):
-        progress_bar = st.progress(0)
-        status_text = st.empty()
-        
-        for idx, (product, variant, key) in enumerate(approved_list):
-            progress = (idx + 1) / len(approved_list)
-            progress_bar.progress(progress)
-            status_text.write(f"Creating {product} - {variant}... ({idx + 1}/{len(approved_list)})")
-            
-            # Simulate Printify API call
-            import time
-            time.sleep(0.3)
-            
-            product_id = f"pfy_{idx + 1000}"
-            st.session_state.printify_products[key] = {
-                "printify_id": product_id,
-                "product": product,
-                "variant": variant,
-                "provider": provider,
-                "blueprint": blueprint_type,
-                "markup": price_markup,
-                "published": publish_to_store,
-                "url": f"https://printify.com/app/products/{product_id}"
-            }
-        
-        status_text.write("✅ All Printify products created!")
-        st.success(f"✅ Created {len(st.session_state.printify_products)} Printify products!")
-        time.sleep(1)
-        st.rerun()
+        st.warning("Tady se do Printify nic neposílá (dřív to jen předstíralo úspěch). Produkty vytvoř v aplikaci Printify obchod: streamlit run ui/shop_app.py")
     
     # Show created products
     if st.session_state.printify_products:
@@ -2023,40 +1981,8 @@ def step_7_create_etsy_listings():
         auto_renew = st.checkbox("Auto-renew listings", value=True)
     
     if st.button("🛍️ Create All Etsy Listings", type="primary", use_container_width=True):
-        progress_bar = st.progress(0)
-        status_text = st.empty()
-        
-        for idx, (key, product_data) in enumerate(st.session_state.printify_products.items()):
-            progress = (idx + 1) / len(st.session_state.printify_products)
-            progress_bar.progress(progress)
-            status_text.write(f"Creating listing for {product_data['product']}... ({idx + 1}/{len(st.session_state.printify_products)})")
-            
-            # Simulate Etsy API call
-            import time
-            time.sleep(0.3)
-            
-            listing_id = f"etsy_{idx + 5000}"
-            
-            # Generate SEO title and description
-            seo_data = st.session_state.variant_seo.get(key, {})
-            title = seo_data.get('title', f"{product_data['product']} - {product_data['variant']}")
-            
-            st.session_state.etsy_listings[key] = {
-                "listing_id": listing_id,
-                "title": title,
-                "product": product_data['product'],
-                "variant": product_data['variant'],
-                "price": seo_data.get('price', 19.99),
-                "tags": seo_data.get('tags', '').split(',')[:13],
-                "section": shop_section,
-                "processing_time": processing_time,
-                "url": f"https://etsy.com/listing/{listing_id}"
-            }
-        
-        status_text.write("✅ All Etsy listings created!")
-        st.success(f"✅ Created {len(st.session_state.etsy_listings)} Etsy listings!")
-        time.sleep(1)
-        st.rerun()
+        st.warning("Přímé vytváření nabídek na Etsy zatím není napojené, nic se neodeslalo.")
+        st.info("Správná cesta pro Printify obchod je propojit Etsy přímo v Printify a publikovat odtud.")
     
     # Show created listings
     if st.session_state.etsy_listings:
@@ -2200,40 +2126,7 @@ def step_9_publish_social_media():
         publish_pinterest = st.checkbox("Pinterest", value=False)
     
     if st.button("📱 Publish to Social Media", type="primary", use_container_width=True):
-        platforms_selected = []
-        if publish_instagram:
-            platforms_selected.append("Instagram")
-        if publish_tiktok:
-            platforms_selected.append("TikTok")
-        if publish_youtube:
-            platforms_selected.append("YouTube")
-        if publish_facebook:
-            platforms_selected.append("Facebook")
-        if publish_pinterest:
-            platforms_selected.append("Pinterest")
-        
-        progress_bar = st.progress(0)
-        status_text = st.empty()
-        
-        for idx, platform in enumerate(platforms_selected):
-            progress = (idx + 1) / len(platforms_selected)
-            progress_bar.progress(progress)
-            status_text.write(f"Publishing to {platform}...")
-            
-            import time
-            time.sleep(0.5)
-            
-            st.session_state.social_posts[platform] = {
-                "platform": platform,
-                "status": "published",
-                "post_count": 3 if platform == "Instagram" else 1,
-                "timestamp": datetime.now().isoformat()
-            }
-        
-        status_text.write("✅ Published to all platforms!")
-        st.success(f"✅ Published to {len(platforms_selected)} platform(s)!")
-        time.sleep(1)
-        st.rerun()
+        st.warning("Publikace na sociální sítě zatím není napojené, nic se neodeslalo.")
     
     # Show published posts
     if st.session_state.social_posts:

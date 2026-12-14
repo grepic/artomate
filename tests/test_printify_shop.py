@@ -228,7 +228,7 @@ def test_dry_run_draft_is_idempotent(tmp_path, design, sample_catalog):
 def test_live_refuses_sample_catalog(tmp_path, design, sample_catalog):
     client = PrintifyClient("tok", 7, dry_run=False, session=FakeSession([]))
     svc = ShopService(client, sample_catalog, Ledger(tmp_path / "l.json"), tmp_path / "pf")
-    with pytest.raises(ShopError, match="sample"):
+    with pytest.raises(ShopError, match="ukázkového"):
         svc.create_draft(svc.plan(design, "mug_11oz"))
 
 
@@ -257,3 +257,29 @@ def test_publish_needs_confirmation(tmp_path, sample_catalog):
     with pytest.raises(ShopError):
         svc.publish("p1")
     assert svc.publish("p1", confirm=True)["_dry_run"]
+
+
+# ---------------------------------------------------------------- pipeline adapter
+
+
+def test_worker_creates_dry_run_product_row(test_db, test_config, tmp_path, design, monkeypatch, sample_catalog):
+    from artomate.db.models import Asset, AssetType, Job, Product
+    from artomate.workers.printify_worker import PrintifyWorker
+
+    monkeypatch.chdir(tmp_path)
+    with test_db.session_scope() as s:
+        job = Job(theme="blue wave", input_source="manual", keywords=["ocean"])
+        s.add(job)
+        s.flush()
+        asset = Asset(job_id=job.id, asset_type=AssetType.HERO, storage_path=str(design))
+        s.add(asset)
+        s.flush()
+    worker = PrintifyWorker(test_config, live=False)
+    worker.service.catalog = sample_catalog
+    rows = worker.create_product_for_job(job, asset, ["mug", "poster"])
+    assert {r.printify_status for r in rows} == {"dry_run"}
+    assert rows[0].printify_product_id.startswith("dryrun-product-")
+    with test_db.session_scope() as s:
+        assert s.query(Product).count() == 2
+    with pytest.raises(Exception):
+        worker.publish_product(rows[0])  # needs confirm=True

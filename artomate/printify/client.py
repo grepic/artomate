@@ -24,7 +24,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import requests
 from loguru import logger
@@ -39,7 +39,7 @@ RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 class PrintifyError(RuntimeError):
     """A Printify API call failed."""
 
-    def __init__(self, message: str, status: Optional[int] = None, body: Any = None):
+    def __init__(self, message: str, status: int | None = None, body: Any = None):
         super().__init__(message)
         self.status = status
         self.body = body
@@ -63,11 +63,11 @@ class PrintifyClient:
 
     def __init__(
         self,
-        api_token: Optional[str] = None,
-        shop_id: Optional[int | str] = None,
+        api_token: str | None = None,
+        shop_id: int | str | None = None,
         dry_run: bool = True,
         dryrun_dir: Path | str = DEFAULT_DRYRUN_DIR,
-        session: Optional[requests.Session] = None,
+        session: requests.Session | None = None,
         max_retries: int = 3,
         timeout: int = 30,
         user_agent: str = "artomate-printify/2.0",
@@ -90,7 +90,7 @@ class PrintifyClient:
     # ------------------------------------------------------------------
 
     @classmethod
-    def from_config(cls, config=None, dry_run: Optional[bool] = None, **kwargs) -> "PrintifyClient":
+    def from_config(cls, config=None, dry_run: bool | None = None, **kwargs) -> PrintifyClient:
         """Build a client from ``Config``. Dry run unless asked otherwise."""
         if config is None:
             from artomate.core.config import get_config
@@ -116,7 +116,7 @@ class PrintifyClient:
         if not self.shop_id:
             if self.dry_run:
                 return f"/shops/{{shop_id}}{suffix}"
-            raise PrintifyError("Printify shop id is not configured (PRINTIFY_SHOP_ID)")
+            raise PrintifyError("Chybí ID Printify obchodu (PRINTIFY_SHOP_ID)")
         return f"/shops/{self.shop_id}{suffix}"
 
     def _record_dry_run(self, method: str, endpoint: str, body: Any) -> Path:
@@ -133,8 +133,8 @@ class PrintifyClient:
         self,
         method: str,
         endpoint: str,
-        body: Optional[dict] = None,
-        params: Optional[dict] = None,
+        body: dict | None = None,
+        params: dict | None = None,
     ) -> Any:
         """Send one request. Retries only GET and PUT."""
         if not self.api_token:
@@ -144,7 +144,7 @@ class PrintifyClient:
         url = f"{BASE_URL}{endpoint}"
         retryable = method in ("GET", "PUT")
         attempts = (self.max_retries + 1) if retryable else 1
-        last_error: Optional[Exception] = None
+        last_error: Exception | None = None
         for attempt in range(attempts):
             try:
                 resp = self.session.request(
@@ -181,7 +181,7 @@ class PrintifyClient:
             return resp.json()
         raise PrintifyError(f"{method} {endpoint} failed: {last_error}")
 
-    def _write(self, method: str, endpoint: str, body: Optional[dict], fake: dict) -> Any:
+    def _write(self, method: str, endpoint: str, body: dict | None, fake: dict) -> Any:
         """A request that changes the shop. Recorded instead of sent in dry run."""
         if self.dry_run:
             path = self._record_dry_run(method, endpoint, body)
@@ -225,8 +225,8 @@ class PrintifyClient:
     def upload_image(
         self,
         file_name: str,
-        url: Optional[str] = None,
-        path: Optional[Path | str] = None,
+        url: str | None = None,
+        path: Path | str | None = None,
     ) -> dict:
         """Upload an image to the media library.
 
@@ -243,8 +243,8 @@ class PrintifyClient:
             data = Path(path).read_bytes()
             if len(data) > MAX_BASE64_BYTES:
                 raise PrintifyError(
-                    f"{file_name} is {len(data) / 1e6:.1f} MB; Printify only accepts "
-                    f"base64 uploads under ~5 MB. Host the file and pass url= instead."
+                    f"{file_name} má {len(data) / 1e6:.1f} MB; Printify bere base64 jen do ~5 MB. "
+                    f"Dej soubor na veřejnou adresu a použij url= (v CLI --public-base-url)."
                 )
             body = {"file_name": file_name, "contents": base64.b64encode(data).decode("ascii")}
             preview = {"file_name": file_name, "contents": f"<base64 {len(data)} bytes of {path}>"}
