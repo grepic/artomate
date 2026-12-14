@@ -1,0 +1,323 @@
+{
+  "meta": {
+    "source": "sample",
+    "synced_at": null,
+    "note": "SAMPLE DATA for dry runs and tests. Variant ids and costs are made up. Run `artomate shop catalog-sync` with a Printify token to get the real catalog; live product creation refuses to use this file."
+  },
+  "products": {
+    "poster_matte": {
+      "title": "Matte Vertical Poster",
+      "blueprint_id": 282,
+      "print_provider_id": 99,
+      "blueprint_title": "Matte Vertical Posters (sample)",
+      "provider_title": "Sample provider",
+      "margin_percent": 60,
+      "min_profit_cents": 500,
+      "price_ending_cents": 99,
+      "min_dpi": 150,
+      "estimated_cost_cents": 1200,
+      "tags": [
+        "wall art",
+        "poster",
+        "home decor"
+      ],
+      "variants": [
+        {
+          "id": 910001,
+          "title": "12″ x 18″",
+          "options": {
+            "size": "12″ x 18″"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 3600,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 910002,
+          "title": "18″ x 24″",
+          "options": {
+            "size": "18″ x 24″"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 5400,
+              "height": 7200
+            }
+          ]
+        },
+        {
+          "id": 910003,
+          "title": "24″ x 36″",
+          "options": {
+            "size": "24″ x 36″"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 7200,
+              "height": 10800
+            }
+          ]
+        }
+      ],
+      "fit": "cover"
+    },
+    "canvas_stretched": {
+      "title": "Stretched Canvas",
+      "blueprint_id": 555,
+      "print_provider_id": 99,
+      "blueprint_title": "Canvas Gallery Wraps (sample)",
+      "provider_title": "Sample provider",
+      "margin_percent": 55,
+      "min_profit_cents": 800,
+      "price_ending_cents": 99,
+      "min_dpi": 150,
+      "estimated_cost_cents": 2800,
+      "tags": [
+        "canvas",
+        "wall art",
+        "home decor"
+      ],
+      "variants": [
+        {
+          "id": 920001,
+          "title": "12″ x 16″ (Vertical) / 1.25\"",
+          "options": {
+            "size": "12″ x 16″"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 3600,
+              "height": 4800
+            }
+          ]
+        },
+        {
+          "id": 920002,
+          "title": "16″ x 20″ (Vertical) / 1.25\"",
+          "options": {
+            "size": "16″ x 20″"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4800,
+              "height": 6000
+            }
+          ]
+        }
+      ],
+      "fit": "cover"
+    },
+    "tshirt_unisex": {
+      "title": "Unisex Heavy Cotton Tee",
+      "blueprint_id": 6,
+      "print_provider_id": 99,
+      "blueprint_title": "Unisex Heavy Cotton Tee (sample)",
+      "provider_title": "Sample provider",
+      "margin_percent": 60,
+      "min_profit_cents": 500,
+      "price_ending_cents": 99,
+      "min_dpi": 150,
+      "estimated_cost_cents": 1100,
+      "tags": [
+        "t-shirt",
+        "graphic tee",
+        "gift"
+      ],
+      "variants": [
+        {
+          "id": 930001,
+          "title": "Black / S",
+          "options": {
+            "color": "Black",
+            "size": "S"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 930002,
+          "title": "Black / M",
+          "options": {
+            "color": "Black",
+            "size": "M"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 930003,
+          "title": "Black / L",
+          "options": {
+            "color": "Black",
+            "size": "L"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 930004,
+          "title": "Black / XL",
+          "options": {
+            "color": "Black",
+            "size": "XL"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 930005,
+          "title": "Black / 2XL",
+          "options": {
+            "color": "Black",
+            "size": "2XL"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 930006,
+          "title": "White / S",
+          "options": {
+            "color": "White",
+            "size": "S"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 930007,
+          "title": "White / M",
+          "options": {
+            "color": "White",
+            "size": "M"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 930008,
+          "title": "White / L",
+          "options": {
+            "color": "White",
+            "size": "L"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 930009,
+          "title": "White / XL",
+          "options": {
+            "color": "White",
+            "size": "XL"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        },
+        {
+          "id": 930010,
+          "title": "White / 2XL",
+          "options": {
+            "color": "White",
+            "size": "2XL"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 4500,
+              "height": 5400
+            }
+          ]
+        }
+      ],
+      "fit": "contain"
+    },
+    "mug_11oz": {
+      "title": "Ceramic Mug 11oz",
+      "blueprint_id": 68,
+      "print_provider_id": 99,
+      "blueprint_title": "Mug 11oz (sample)",
+      "provider_title": "Sample provider",
+      "margin_percent": 80,
+      "min_profit_cents": 500,
+      "price_ending_cents": 99,
+      "min_dpi": 150,
+      "estimated_cost_cents": 550,
+      "tags": [
+        "mug",
+        "coffee mug",
+        "gift"
+      ],
+      "variants": [
+        {
+          "id": 940001,
+          "title": "11oz",
+          "options": {
+            "size": "11oz"
+          },
+          "placeholders": [
+            {
+              "position": "front",
+              "width": 2475,
+              "height": 1155
+            }
+          ]
+        }
+      ],
+      "fit": "contain"
+    }
+  }
+}

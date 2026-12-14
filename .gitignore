@@ -40,7 +40,7 @@ ENV/
 .env.*.local
 
 # Data & Assets
-data/
+data/*
 exports/
 logs/
 test_output/
@@ -50,6 +50,9 @@ test_output/
 
 # But keep directory structure
 !data/.gitkeep
+# Printify shop: product choice (edited by hand) and the labelled sample catalog
+!data/printify_products.json
+!data/printify_catalog.sample.json
 !exports/.gitkeep
 !logs/.gitkeep
 

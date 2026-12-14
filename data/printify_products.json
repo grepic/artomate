@@ -1,0 +1,85 @@
+{
+  "_readme": "What the shop sells. Edit freely, then run `artomate shop catalog-sync` (needs PRINTIFY_API_TOKEN). blueprint_id and print_provider_id are candidates copied from the old code and are NOT verified yet: the sync checks them against Printify and lists the providers that really make each blueprint. variant_filter keeps only these option values (leave a list empty to keep all). Prices: cost x (1 + margin_percent/100), at least cost + min_profit_cents, rounded up to end in price_ending_cents. fit: cover = crop the design to fill the print area (wall art); contain = keep the whole design inside the print area (apparel, mugs).",
+  "poster_matte": {
+    "title": "Matte Vertical Poster",
+    "blueprint_id": 282,
+    "print_provider_id": 99,
+    "variant_filter": {
+      "size": [
+        "12″ x 18″",
+        "18″ x 24″",
+        "24″ x 36″"
+      ]
+    },
+    "margin_percent": 60,
+    "min_profit_cents": 500,
+    "price_ending_cents": 99,
+    "min_dpi": 150,
+    "tags": [
+      "wall art",
+      "poster",
+      "home decor"
+    ],
+    "fit": "cover"
+  },
+  "canvas_stretched": {
+    "title": "Stretched Canvas",
+    "blueprint_id": 555,
+    "print_provider_id": 99,
+    "variant_filter": {},
+    "margin_percent": 55,
+    "min_profit_cents": 800,
+    "price_ending_cents": 99,
+    "min_dpi": 150,
+    "tags": [
+      "canvas",
+      "wall art",
+      "home decor"
+    ],
+    "fit": "cover"
+  },
+  "tshirt_unisex": {
+    "title": "Unisex Heavy Cotton Tee",
+    "blueprint_id": 6,
+    "print_provider_id": 99,
+    "variant_filter": {
+      "color": [
+        "Black",
+        "White"
+      ],
+      "size": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ]
+    },
+    "margin_percent": 60,
+    "min_profit_cents": 500,
+    "price_ending_cents": 99,
+    "min_dpi": 150,
+    "tags": [
+      "t-shirt",
+      "graphic tee",
+      "gift"
+    ],
+    "fit": "contain"
+  },
+  "mug_11oz": {
+    "title": "Ceramic Mug 11oz",
+    "blueprint_id": 68,
+    "print_provider_id": 99,
+    "variant_filter": {},
+    "margin_percent": 80,
+    "min_profit_cents": 500,
+    "price_ending_cents": 99,
+    "min_dpi": 150,
+    "tags": [
+      "mug",
+      "coffee mug",
+      "gift"
+    ],
+    "fit": "contain"
+  }
+}

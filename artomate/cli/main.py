@@ -706,6 +706,10 @@ cli.add_command(validate_config, name="validate")
 # Add worker command
 cli.add_command(worker_command, name="worker")
 
+from artomate.cli.shop import shop as shop_command  # noqa: E402
+
+cli.add_command(shop_command, name="shop")
+
 
 # ============================================================================
 # Main Entry Point
